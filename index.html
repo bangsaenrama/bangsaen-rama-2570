@@ -3,32 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>จองตั๋วลงเรือ บางแสนรามา 7</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@700&family=Sarabun:wght@400;700&display=swap">
+<title>จองตั๋วลงเรือ บางแสนรามา</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pattaya&family=Sarabun:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-.map.loading .seat:disabled{background:#b5643a;animation:wait .9s infinite alternate}
+.map.loading .seat:disabled{background:#fff8e6;animation:wait .9s infinite alternate}
 @keyframes wait{from{opacity:.15}to{opacity:.45}}
-.map.loading .seat:disabled::after{content:none}
 </style>
 </head>
 <body>
-<header><div class="skull"></div><h1>บางแสนรามา 7</h1><p>ล่องเรือโจรสลัด 17–19 มีนาคม 2570</p><div class="rope"></div></header>
+<header><div>☠️ ⚓ ☠️</div><h1>บางแสนรามา</h1><p>ล่องเรือโจรสลัด 17–19 มีนาคม 2570</p></header>
 <main>
   <div class="days" id="days"></div>
   <section id="closed" hidden class="paper"><h2>เรือออกจากท่าแล้ว</h2><p>ปิดรับการจองแล้ว สามารถมา Walk In ได้ที่จุดลงทะเบียน</p></section>
   <section id="book" hidden>
     <div class="screen" id="screen">ขอบฟ้า (จอภาพยนตร์)</div>
-    <div class="top"></div>
     <div class="map" id="map"></div>
-    <div class="bottom"><p id="picked">แตะที่นั่งบนดาดฟ้าเพื่อเลือก</p></div>
+    <p id="picked">แตะที่นั่งบนดาดฟ้าเพื่อเลือก</p>
     <input id="name" placeholder="ชื่อ-นามสกุล">
     <input id="phone" type="tel" placeholder="เบอร์โทร">
     <button id="go">จองที่นั่ง</button>
   </section>
   <section id="ticket" hidden class="paper"><h2>แผนที่สมบัติของคุณ</h2><p id="info"></p><div id="qr"></div><p>บันทึกหรือแคปรูปตั๋วไว้ แล้วแสดงตอนเช็คอิน</p></section>
-  <details><summary>↩ ยกเลิกการจอง</summary>
+  <details><summary>ยกเลิกการจอง</summary>
     <input id="ccode" placeholder="รหัสการจอง">
     <input id="cphone" type="tel" placeholder="เบอร์โทรที่ใช้จอง">
     <button id="cancel">ยกเลิกการจองนี้</button>
@@ -87,7 +85,6 @@ function draw(taken){
       if (n === 11) map.insertAdjacentHTML('beforeend', '<i></i>');
       seat(map, row + n, taken);
     }
-    map.insertAdjacentHTML('beforeend', '<b>' + row + '</b>');
   });
   show();
 }
