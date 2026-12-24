@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>กัปตัน (แอดมิน)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pattaya&family=Sarabun:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>ห้องกัปตัน</h1></header>
+<main>
+  <input id="pw" type="password" placeholder="รหัสผ่านแอดมิน">
+  <select id="date"><option value="17">17 มี.ค.</option><option value="18">18 มี.ค.</option><option value="19">19 มี.ค.</option></select>
+  <input id="q" placeholder="รหัสการจอง หรือเบอร์โทร">
+  <button id="find">ค้นหา</button>
+  <div id="out" class="paper" hidden>
+    <h2 id="sum"></h2><div id="list"></div>
+    <button id="all">เลือกทั้งหมด</button>
+    <button data-a="checkin">เช็คอิน</button>
+    <button data-a="undo">ยกเลิกเช็คอิน</button>
+    <button data-a="cancel">ยกเลิกการจอง</button>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+function el(id){ return document.getElementById(id); }
+var url = new URLSearchParams(location.search), current;
+el('pw').value = localStorage.getItem('pw') || '';
+if (url.get('date')) el('date').value = url.get('date');
+el('q').value = url.get('code') || '';
+function req(action, seats){
+  var q = current.q, isPhone = /^0\d{8,9}$/.test(q.replace(/\D/g,'')) && !/^RM/i.test(q);
+  return api({action:action, date:current.date, password:el('pw').value, code:isPhone ? '' : q, phone:isPhone ? q : '', seats:seats});
+}
+function find(){
+  current = {date:el('date').value, q:el('q').value.trim()};
+  el('out').hidden = true;
+  if (!current.q) return;
+  req('find').then(function(r){
+    localStorage.setItem('pw', el('pw').value);
+    el('out').hidden = false; el('list').innerHTML = '';
+    var list = r.list.sort(function(a,b){ return a.seat.localeCompare(b.seat, 'en', {numeric:true}); });
+    var came = list.filter(function(s){ return s.status === 'เช็คอิน'; }).length;
+    el('sum').textContent = list.length ? 'วันที่ ' + current.date + ' มี.ค. · ' + list[0].name + ' มาแล้ว ' + came + '/' + list.length : 'ไม่พบการจองในวันนี้';
+    list.forEach(function(s){
+      var l = document.createElement('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.value = s.seat; c.style.cssText = 'display:inline;width:auto;margin-right:10px';
+      l.append(c, s.seat + ' ' + (s.status === 'เช็คอิน' ? '🟩 เช็คอินแล้ว' : '🟨 จอง') + ' (' + s.code + ')');
+      el('list').appendChild(l);
+    });
+  }).catch(function(e){ alert(e.message); });
+}
+el('find').onclick = find;
+el('all').onclick = function(){ el('list').querySelectorAll('input').forEach(function(c){ c.checked = true; }); };
+document.querySelectorAll('[data-a]').forEach(function(b){
+  b.onclick = function(){
+    var seats = Array.from(el('list').querySelectorAll('input:checked')).map(function(c){ return c.value; });
+    if (!seats.length) return alert('ติ๊กที่นั่งก่อน');
+    if (!confirm(b.textContent + ' ' + seats.join(', ') + '?')) return;
+    b.disabled = true;
+    req(b.dataset.a, seats).then(find).catch(function(e){ alert(e.message); }).then(function(){ b.disabled = false; });
+  };
+});
+if (el('pw').value && el('q').value) find();
+</script>
+</body>
+</html>
