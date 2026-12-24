@@ -7,6 +7,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pattaya&family=Sarabun:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.map.loading .seat:disabled{background:#fff8e6;animation:wait .9s infinite alternate}
+@keyframes wait{from{opacity:.15}to{opacity:.45}}
+</style>
 </head>
 <body>
 <header><div>☠️ ⚓ ☠️</div><h1>บางแสนรามา</h1><p>ล่องเรือโจรสลัด 17–19 มีนาคม 2570</p></header>
@@ -14,7 +18,7 @@
   <div class="days" id="days"></div>
   <section id="closed" hidden class="paper"><h2>เรือออกจากท่าแล้ว</h2><p>ปิดรับการจองแล้ว สามารถมา Walk In ได้ที่จุดลงทะเบียน</p></section>
   <section id="book" hidden>
-    <div class="screen">ขอบฟ้า (จอภาพยนตร์)</div>
+    <div class="screen" id="screen">ขอบฟ้า (จอภาพยนตร์)</div>
     <div class="map" id="map"></div>
     <p id="picked">แตะที่นั่งบนดาดฟ้าเพื่อเลือก</p>
     <input id="name" placeholder="ชื่อ-นามสกุล">
@@ -32,6 +36,15 @@
 <script src="config.js"></script>
 <script>
 var date, picked = [], max = 4, seen = {};
+try { seen = JSON.parse(localStorage.getItem('seen2570')) || {}; } catch(e) {}
+function remember(d, taken){
+  seen[d] = taken;
+  try { localStorage.setItem('seen2570', JSON.stringify(seen)); } catch(e) {}
+}
+function waiting(on){
+  el('map').classList.toggle('loading', on);
+  el('screen').textContent = on ? 'กำลังโหลดที่นั่ง รอสักครู่...' : 'ขอบฟ้า (จอภาพยนตร์)';
+}
 function el(id){ return document.getElementById(id); }
 ['17','18','19'].forEach(function(d){
   var b = document.createElement('button');
@@ -48,13 +61,14 @@ function preview(d){
   'DEFGHIJKLMNOPQRST'.split('').forEach(function(r){ for (var n = 1; n <= 20; n++) all.push(r + n); });
   el('book').hidden = !el('closed').hidden;
   draw(seen[d] || all);
-  if (!seen[d]) el('picked').textContent = 'กำลังโหลดที่นั่ง...';
+  waiting(!seen[d]);
 }
 function load(){
   var d = date;
   return api({action:'seats', date:d}).then(function(r){
-    seen[d] = r.taken;
+    remember(d, r.taken);
     if (d !== date) return;
+    waiting(false);
     max = r.max; el('closed').hidden = r.open; el('book').hidden = !r.open;
     var lost = picked.filter(function(s){ return r.taken.indexOf(s) >= 0; });
     picked = picked.filter(function(s){ return lost.indexOf(s) < 0; });
@@ -124,6 +138,12 @@ el('cancel').onclick = function(){
   api({action:'cancelOwn', date:date, code:el('ccode').value, phone:el('cphone').value})
     .then(function(){ alert('ยกเลิกแล้ว'); load(); }).catch(function(e){ alert(e.message); });
 };
+// โหลดรอไว้ทีละวันตั้งแต่เปิดหน้า
+['17','18','19'].reduce(function(chain, d){
+  return chain.then(function(){
+    return api({action:'seats', date:d}).then(function(r){ remember(d, r.taken); }).catch(function(){});
+  });
+}, Promise.resolve());
 setInterval(function(){ if (date && !document.hidden) load(); }, 45000);
 </script>
 </body>
