@@ -31,7 +31,7 @@
 </main>
 <script src="config.js"></script>
 <script>
-var date, picked = [], max = 4;
+var date, picked = [], max = 4, seen = {};
 function el(id){ return document.getElementById(id); }
 ['17','18','19'].forEach(function(d){
   var b = document.createElement('button');
@@ -39,13 +39,21 @@ function el(id){ return document.getElementById(id); }
   b.onclick = function(){
     date = d; picked = []; el('ticket').hidden = true;
     el('days').querySelectorAll('button').forEach(function(x){ x.className = x === b ? 'on' : ''; });
-    load();
+    preview(d); load();
   };
   el('days').appendChild(b);
 });
+function preview(d){
+  var all = [];
+  'DEFGHIJKLMNOPQRST'.split('').forEach(function(r){ for (var n = 1; n <= 20; n++) all.push(r + n); });
+  el('book').hidden = !el('closed').hidden;
+  draw(seen[d] || all);
+  if (!seen[d]) el('picked').textContent = 'กำลังโหลดที่นั่ง...';
+}
 function load(){
   var d = date;
   return api({action:'seats', date:d}).then(function(r){
+    seen[d] = r.taken;
     if (d !== date) return;
     max = r.max; el('closed').hidden = r.open; el('book').hidden = !r.open;
     var lost = picked.filter(function(s){ return r.taken.indexOf(s) >= 0; });

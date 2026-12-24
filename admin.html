@@ -14,6 +14,7 @@
   <select id="date"><option value="17">17 มี.ค.</option><option value="18">18 มี.ค.</option><option value="19">19 มี.ค.</option></select>
   <input id="q" placeholder="รหัสการจอง หรือเบอร์โทร">
   <button id="find">ค้นหา</button>
+  <button id="logout">ออกจากระบบ</button>
   <div id="out" class="paper" hidden>
     <h2 id="sum"></h2><div id="list"></div>
     <button id="all">เลือกทั้งหมด</button>
@@ -52,6 +53,9 @@ function find(){
   }).catch(function(e){ alert(e.message); });
 }
 el('find').onclick = find;
+el('logout').onclick = function(){
+  localStorage.removeItem('pw'); el('pw').value = ''; el('out').hidden = true;
+};
 el('all').onclick = function(){ el('list').querySelectorAll('input').forEach(function(c){ c.checked = true; }); };
 document.querySelectorAll('[data-a]').forEach(function(b){
   b.onclick = function(){
