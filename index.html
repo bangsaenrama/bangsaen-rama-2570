@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>จองตั๋วลงเรือ บางแสนรามา 7</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@700&family=Sarabun:wght@400;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 .map.loading .seat:disabled{background:#b5643a;animation:wait .9s infinite alternate}
@@ -27,7 +27,7 @@
     <input id="phone" type="tel" placeholder="เบอร์โทร">
     <button id="go">จองที่นั่ง</button>
   </section>
-  <section id="ticket" hidden class="paper"><h2>แผนที่สมบัติของคุณ</h2><p id="info"></p><div id="qr"></div><p>บันทึกหรือแคปรูปตั๋วไว้ แล้วแสดงตอนเช็คอิน</p></section>
+  <section id="ticket" hidden class="paper"><h2>แผนที่สมบัติของคุณ</h2><p id="info"></p><div id="qr"></div><p>บันทึกหรือแคปรูปตั๋วไว้ แล้วแสดงตอนเช็คอิน</p><button id="close">ปิดหน้าต่าง</button></section>
   <details><summary>↩ ยกเลิกการจอง</summary>
     <input id="ccode" placeholder="รหัสการจอง">
     <input id="cphone" type="tel" placeholder="เบอร์โทรที่ใช้จอง">
@@ -114,7 +114,7 @@ el('go').onclick = function(){
     el('qr').innerHTML = '';
     new QRCode(el('qr'), {text:new URL('admin.html?date=' + date + '&code=' + r.code, location.href).href, width:200, height:200});
     ticketImage(date, r.code, r.seats);
-    el('ticket').scrollIntoView();
+    el('ticket').scrollTop = 0;
   }).catch(function(e){ alert(e.message); }).then(function(){
     btn.disabled = false; btn.textContent = 'จองที่นั่ง'; load();
   });
@@ -122,7 +122,7 @@ el('go').onclick = function(){
 function ticketImage(d, code, seats){
   var c = document.createElement('canvas'), g = c.getContext('2d');
   c.width = 400; c.height = 480;
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 480);
+  g.fillStyle = '#f3e2b3'; g.fillRect(0, 0, 400, 480);
   g.fillStyle = '#7a1f1f'; g.fillRect(0, 0, 400, 100);
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = 'bold 36px sans-serif';
   g.fillText(d + ' มีนาคม 2570', 200, 62);
@@ -135,6 +135,7 @@ function ticketImage(d, code, seats){
   a.textContent = 'บันทึกรูปตั๋ว'; a.style.display = 'block';
   el('qr').innerHTML = ''; el('qr').append(img, a);
 }
+el('close').onclick = function(){ el('ticket').hidden = true; };
 el('cancel').onclick = function(){
   if (!date) return alert('เลือกวันก่อน');
   if (!confirm('ยืนยันยกเลิกการจอง?')) return;
